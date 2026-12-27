@@ -85,5 +85,7 @@ function Invoke-Csc { & $csc @args; if ($LASTEXITCODE) { throw "Compile failed" 
 Invoke-Csc @common /target:library "/out:$bin\3DPeek.Core.dll" @resources "$root\src\core\*.cs" "$root\src\handler\*.cs" "$root\src\Version.cs"
 Invoke-Csc @common @app /target:winexe "/out:$bin\3DPeek.exe" "/resource:$obj\mark.png,mark.png" "/r:$bin\3DPeek.Core.dll" "$root\src\viewer\*.cs" "$root\src\Version.cs"
 Invoke-Csc @common /target:exe "/out:$bin\Tests.exe" "/r:$bin\3DPeek.Core.dll" /r:System.IO.Compression.dll "$root\src\tests\*.cs" "$root\src\Version.cs"
-Invoke-Csc @common @app /target:winexe "/out:$dist\3DPeek-Setup.exe" /r:System.Management.dll "/resource:$bin\3DPeek.Core.dll,3DPeek.Core.dll" "/resource:$bin\3DPeek.exe,3DPeek.exe" "$root\src\setup\*.cs" "$root\src\Version.cs"
+Invoke-Csc @common @app /target:winexe "/out:$dist\3DPeek-Setup.exe" /r:System.Management.dll "/resource:$bin\3DPeek.Core.dll,3DPeek.Core.dll" "/resource:$bin\3DPeek.exe,3DPeek.exe" "/resource:$root\LICENSE,LICENSE" "$root\src\setup\*.cs" "$root\src\Version.cs"
+$version = [Reflection.AssemblyName]::GetAssemblyName("$bin\3DPeek.exe").Version.ToString(3)
+Compress-Archive -LiteralPath "$bin\3DPeek.exe", "$bin\3DPeek.Core.dll", "$root\LICENSE" -DestinationPath "$dist\3DPeek-$version-portable.zip" -Force
 Get-ChildItem $bin, $dist -File | ForEach-Object { "{0}  {1:N0} bytes" -f $_.Name, $_.Length }

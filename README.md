@@ -2,6 +2,17 @@
 
 Browse STL and 3MF models in a standalone Windows viewer or the File Explorer preview pane. 3DPeek renders locally with Direct3D 11.
 
+## Download for Windows
+
+[Get the latest release](https://github.com/hockeyes6/3dpeek/releases/latest) for 64-bit Windows 10 or 11.
+
+- Choose **3DPeek-Setup.exe** for the standalone viewer and file manager previews. After installation, open File Explorer, press **Alt+P** if the preview pane is hidden, and select a model. If Rusty Files was already running, quit and reopen it.
+- Choose the **portable ZIP** for the viewer alone. Extract the entire archive and run **3DPeek.exe**. Keep the DLL next to the EXE.
+
+Both downloads are unsigned. Windows may warn or block them.
+
+## Browse models
+
 - **Preview pane** in File Explorer, and in any file manager that hosts Windows preview handlers (Rusty Files does).
 - **Viewer window** (Start menu > 3DPeek, or right-click a model > Open with): file list on the left, model on the right.
 
@@ -19,7 +30,7 @@ The viewer starts in dark mode. **View > Dark mode** remembers your choice. Adju
 
 ## Install, update, remove
 
-Run `dist\3DPeek-Setup.exe`. That one file is also what to share. It needs Windows 10 or 11, 64-bit.
+Run **3DPeek-Setup.exe** from the release page.
 
 - Installs for the current user only, to `%LOCALAPPDATA%\Programs\3DPeek`, without administrator rights. Default apps are not changed.
 - Takes the place of any other STL or 3MF preview (Windows has its own for 3MF); removing 3DPeek brings that back.
@@ -32,7 +43,7 @@ Run `dist\3DPeek-Setup.exe`. That one file is also what to share. It needs Windo
 
     powershell -ExecutionPolicy Bypass -File build.ps1
 
-Raise the version in `src/Version.cs` before sharing a new build.
+The build creates the standalone executable and DLL in **bin** and the installer and portable ZIP in **dist**. Raise the version in `src/Version.cs` before sharing a new build.
 
 ## 3MF
 
@@ -59,3 +70,7 @@ and sliced files that hold only G-code have no model to show.
 - `src/handler` the preview handler, and `KeepWarm.cs`, which keeps its process alive between files
 - `src/viewer` the standalone window
 - `src/setup` the installer, which carries the other files inside it
+
+## License
+
+3DPeek is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies you distribute.

@@ -29,7 +29,7 @@ static class Setup
     const string OwnKey = @"Software\" + Name;
     const string Copy = "3DPeek-Setup.exe";
     static readonly string[] Types = { ".stl", ".3mf" };
-    static readonly string[] Payload = { "3DPeek.Core.dll", "3DPeek.exe" };
+    static readonly string[] Payload = { "3DPeek.Core.dll", "3DPeek.exe", "LICENSE" };
 
     static string ProgId(string type) { return "Peek3D" + type; } // a ProgID may not start with a digit
 
