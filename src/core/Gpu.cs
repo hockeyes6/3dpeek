@@ -220,7 +220,7 @@ namespace Peek3D
         // ---- drawing -----------------------------------------------------------------
 
         /// <summary>Draw the scene into the multisampled target. The mesh may be null.</summary>
-        public void Draw(Target target, ref SceneConstants scene, Mesh mesh, bool wireframe)
+        public void Draw(Target target, ref SceneConstants scene, Mesh mesh, bool wireframe, bool singleColor = false)
         {
             lock (Sync)
             {
@@ -250,7 +250,7 @@ namespace Peek3D
                     setRaster(context, wireframe ? rasterWire : rasterSolid);
                     vsShader(context, vsModel, null, 0);
                     psShader(context, psModel, null, 0);
-                    if (mesh.Ranges == null) draw(context, (uint)mesh.Triangles * 3, 0);
+                    if (mesh.Ranges == null || singleColor) draw(context, (uint)mesh.Triangles * 3, 0);
                     else foreach (ColorRange range in mesh.Ranges)
                     {
                         scene.Color = range.Color;
@@ -438,7 +438,7 @@ namespace Peek3D
     {
         public Float4 ClipX, ClipY, ClipZ, ClipW;   // clip-space rows
         public Float4 Right, Up, Back;              // camera axes, w = offset so xyz·p + w is view space
-        public Float4 Color, SkyTop, SkyBottom;
+        public Float4 Color, SkyTop, SkyBottom, Lighting;
     }
 
     internal sealed class Target : IDisposable

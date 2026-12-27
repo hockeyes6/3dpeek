@@ -1,9 +1,13 @@
 # 3DPeek
 
-Fast STL and 3MF previews for Windows, with nothing to download: it uses Direct3D 11 and the C# compiler built into Windows.
+Browse STL and 3MF models in a standalone Windows viewer or the File Explorer preview pane. 3DPeek renders locally with Direct3D 11.
 
 - **Preview pane** in File Explorer, and in any file manager that hosts Windows preview handlers (Rusty Files does).
 - **Viewer window** (Start menu > 3DPeek, or right-click a model > Open with): file list on the left, model on the right.
+
+Open a model from **File > Open model** or choose **File > Open folder** to browse. You can also drag in a file or folder. To use the viewer without registering a preview handler, keep the built files `3DPeek.exe` and `3DPeek.Core.dll` together and launch the EXE directly.
+
+The viewer starts in dark mode. **View > Dark mode** remembers your choice. Adjust the key light, ambient light and light direction in the sidebar. Choose a swatch or custom color to inspect the whole model in one color. **File colors** restores the original appearance without changing lighting. **Reset lighting and color** restores all defaults. These changes last for the session and leave your files and the shell preview untouched. **Help > About 3DPeek** shows the version.
 
 | Action | Control |
 |---|---|
@@ -11,6 +15,7 @@ Fast STL and 3MF previews for Windows, with nothing to download: it uses Direct3
 | Reset view | double-click |
 | Next / previous file (viewer) | Down, Right, Space / Up, Left |
 | Wireframe, reset, open, refresh, close (viewer) | Ctrl+W, Ctrl+R, Ctrl+O, F5, Esc |
+| Open folder | Ctrl+Shift+O |
 
 ## Install, update, remove
 
@@ -20,8 +25,8 @@ Run `dist\3DPeek-Setup.exe`. That one file is also what to share. It needs Windo
 - Takes the place of any other STL or 3MF preview (Windows has its own for 3MF); removing 3DPeek brings that back.
 - Update by running a newer setup. Remove it under Settings > Apps > Installed apps.
 - For scripts: `/quiet`, `/dir:"folder"`, `/uninstall`.
-- The file is not signed, so Windows warns about an unknown publisher: More info > Run anyway. PCs with Smart App Control turned on refuse it.
-- File Explorer asks before previewing files that came from the internet: click Preview anyway, or tick Unblock in the file's Properties.
+- The installer is unsigned. Windows may show a publisher warning or block it.
+- File Explorer may restrict previews for downloaded models. Only open models from a source you trust.
 
 ## Build
 

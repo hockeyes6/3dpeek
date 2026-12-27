@@ -4,6 +4,7 @@ cbuffer Scene : register(b0)
     float4 clipX, clipY, clipZ, clipW;
     float4 right, up, back;
     float4 color, skyTop, skyBottom;
+    float4 lighting; // key strength, ambient strength, horizontal direction, reserved
 };
 
 struct ModelIn  { float3 p : POSITION; float4 n : NORMAL; };
@@ -29,15 +30,15 @@ float4 ModelPS(ModelOut i) : SV_Target
 
     // Seen from below, the light moves below too: coloured parts are often printed face down.
     float above = clamp(1 + 4 * back.z, -1, 1); // 1 whenever the camera is level or higher
-    float3 key  = normalize(float3(-0.45, 0.75 * above, 0.60));
+    float3 key  = normalize(float3(lighting.z, 0.75 * above, 0.60));
     float3 fill = normalize(float3(0.85, 0.10, 0.45));
 
-    float  light = 0.78 * saturate(dot(n, key)) + 0.09 * saturate(dot(n, fill));
-    float  ambient = lerp(0.07, 0.22, n.y * above * 0.5 + 0.5);
+    float  light = lighting.x * 0.78 * saturate(dot(n, key)) + 0.09 * saturate(dot(n, fill));
+    float  ambient = lighting.y * lerp(0.07, 0.22, n.y * above * 0.5 + 0.5);
     float  spec = pow(saturate(dot(n, normalize(key + v))), 40) * 0.10;
     float  rim = pow(1 - saturate(dot(n, v)), 4) * 0.10;
 
-    float3 c = color.rgb * (light + ambient) + spec + rim;
+    float3 c = color.rgb * (light + ambient) + lighting.x * spec + rim;
     return float4(pow(saturate(c), 1 / 2.2), 1);
 }
 

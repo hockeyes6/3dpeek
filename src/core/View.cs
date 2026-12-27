@@ -17,8 +17,8 @@ namespace Peek3D
         public static readonly Color Strip = Dark ? Color.FromArgb(32, 32, 32) : Color.FromArgb(243, 243, 243);
         public static readonly Color Text = Dark ? Color.FromArgb(205, 205, 205) : Color.FromArgb(70, 70, 70);
 
-        internal static Float4 SkyTop { get { return Dark ? new Float4(0.235, 0.250, 0.275, 1) : new Float4(0.970, 0.975, 0.985, 1); } }
-        internal static Float4 SkyBottom { get { return Dark ? new Float4(0.110, 0.115, 0.125, 1) : new Float4(0.815, 0.835, 0.865, 1); } }
+        internal static Float4 SkyTop(bool dark) { return dark ? new Float4(0.235, 0.250, 0.275, 1) : new Float4(0.970, 0.975, 0.985, 1); }
+        internal static Float4 SkyBottom(bool dark) { return dark ? new Float4(0.110, 0.115, 0.125, 1) : new Float4(0.815, 0.835, 0.865, 1); }
         internal static Float4 Model { get { return new Float4(0.36, 0.52, 0.72, 1); } }
 
         static bool ReadDark()
@@ -109,9 +109,10 @@ namespace Peek3D
             s.Right = new Float4(rx, ry, 0, rw);
             s.Up = new Float4(ux, uy, uz, uw);
             s.Back = new Float4(bx, by, bz, bw);
+            s.Lighting = new Float4(1, 1, -0.45, 0);
             s.Color = Theme.Model;
-            s.SkyTop = Theme.SkyTop;
-            s.SkyBottom = Theme.SkyBottom;
+            s.SkyTop = Theme.SkyTop(Theme.Dark);
+            s.SkyBottom = Theme.SkyBottom(Theme.Dark);
             return s;
         }
     }
@@ -125,6 +126,19 @@ namespace Peek3D
         Target target;
         Mesh mesh;
         bool wireframe, touched;
+        bool dark = Theme.Dark;
+        Color? tint;
+        Float4 lighting = new Float4(1, 1, -0.45, 0);
+
+        public void SetAppearance(bool darkBackground, Color? modelColor, int key, int ambient, int direction)
+        {
+            dark = darkBackground;
+            tint = modelColor;
+            lighting = new Float4(key / 100.0, ambient / 100.0, direction / 100.0, 0);
+            Invalidate();
+        }
+
+        static double Linear(byte value) { return Math.Pow(value / 255.0, 2.2); }
         Point last;
         MouseButtons drag;
 
@@ -183,7 +197,18 @@ namespace Peek3D
 
             bool usable = mesh != null && mesh.Owner == gpu;
             SceneConstants scene = camera.Constants(mesh, w, h);
-            gpu.Draw(target, ref scene, usable ? mesh : null, wireframe);
+            scene.Lighting = lighting;
+            if (dark != Theme.Dark)
+            {
+                scene.SkyTop = Theme.SkyTop(dark);
+                scene.SkyBottom = Theme.SkyBottom(dark);
+            }
+            if (tint.HasValue)
+            {
+                Color c = tint.Value;
+                scene.Color = new Float4(Linear(c.R), Linear(c.G), Linear(c.B), 1);
+            }
+            gpu.Draw(target, ref scene, usable ? mesh : null, wireframe, tint.HasValue);
             gpu.Present(chain, target);
         }
 
@@ -283,6 +308,12 @@ namespace Peek3D
         }
 
         public ModelView View { get { return view; } }
+        public void SetStripColors(Color surface, Color text)
+        {
+            BackColor = info.BackColor = surface;
+            info.ForeColor = text;
+        }
+
         public string InfoText { get { return info.Text; } }
 
         protected override void OnLayout(LayoutEventArgs e)
@@ -350,6 +381,8 @@ namespace Peek3D
 
         public void ShowMessage(string text)
         {
+            cancel.Cancel();
+            current = null;
             view.SetMesh(null);
             info.Text = text;
         }

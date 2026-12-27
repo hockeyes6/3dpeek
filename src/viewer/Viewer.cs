@@ -8,7 +8,7 @@ using System.Windows.Forms;
 namespace Peek3D
 {
     /// <summary>File list on the left, model on the right. Hold the down arrow to flip through a folder.</summary>
-    sealed class ViewerForm : Form
+    sealed partial class ViewerForm : Form
     {
         readonly ListBox list = new ListBox();
         readonly PreviewPanel preview = new PreviewPanel();
@@ -21,6 +21,7 @@ namespace Peek3D
             Text = "3DPeek";
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             Font = new Font("Segoe UI", 9f);
+            AutoScaleDimensions = new SizeF(96,96);
             AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Theme.Strip;
             ForeColor = Theme.Text;
@@ -48,18 +49,30 @@ namespace Peek3D
             split.Panel1.Controls.Add(list);
             split.Panel2.Controls.Add(preview);
             Controls.Add(split);
+            SetupTools();
             ActiveControl = list;
 
-            Load += delegate { split.SplitterDistance = Math.Max(160, ClientSize.Width / 5); };
-            Shown += delegate { Open(start); };
+            Load += delegate {
+                int side = Math.Max(248, Font.Height * 16);
+                MinimumSize = new Size(side + 370, options.Height + openButton.Height + menu.Height + 190);
+                split.SplitterDistance = Math.Max(side, ClientSize.Width / 5);
+                split.Panel1MinSize = side;
+                ApplyTheme();
+            };
+            Shown += delegate { split.Panel1Collapsed = string.IsNullOrEmpty(start); Open(start); };
         }
 
         void Open(string path)
         {
             try
             {
-                bool isFile = path != null && File.Exists(path);
-                folder = isFile ? Path.GetDirectoryName(Path.GetFullPath(path)) : path;
+                if (string.IsNullOrEmpty(path)) return;
+                path = Path.GetFullPath(path);
+                bool isFile = File.Exists(path);
+                if (isFile && !Folder.IsModel(path)) { MessageBox.Show(this, "Choose an STL or 3MF model.", "3DPeek"); return; }
+                split.Panel1Collapsed = false;
+                welcome.Visible = false;
+                folder = isFile ? Path.GetDirectoryName(path) : path;
                 if (folder == null || !Directory.Exists(folder))
                 {
                     preview.ShowMessage("Drop an STL or 3MF file or a folder here, or press Ctrl+O");
@@ -70,7 +83,7 @@ namespace Peek3D
                 list.Items.Clear();
                 foreach (string f in files) list.Items.Add(Path.GetFileName(f));
                 list.EndUpdate();
-                int at = isFile ? files.FindIndex(delegate(string f) { return string.Equals(f, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase); }) : 0;
+                int at = isFile ? files.FindIndex(delegate(string f) { return string.Equals(f, path, StringComparison.OrdinalIgnoreCase); }) : 0;
                 if (files.Count > 0) list.SelectedIndex = Math.Max(0, at);
                 else { Text = "3DPeek"; preview.ShowMessage("No STL or 3MF files in " + folder); }
             }
@@ -95,28 +108,22 @@ namespace Peek3D
         {
             if (e.Index < 0) return;
             bool selected = (e.State & DrawItemState.Selected) != 0;
-            using (SolidBrush b = new SolidBrush(selected ? Color.FromArgb(0, 95, 184) : Theme.Strip)) e.Graphics.FillRectangle(b, e.Bounds);
+            using (SolidBrush b = new SolidBrush(selected ? Color.FromArgb(27, 91, 147) : list.BackColor)) e.Graphics.FillRectangle(b, e.Bounds);
             Rectangle r = e.Bounds;
             r.X += 8; r.Width -= 12;
-            TextRenderer.DrawText(e.Graphics, (string)list.Items[e.Index], Font, r, selected ? Color.White : Theme.Text,
+            TextRenderer.DrawText(e.Graphics, (string)list.Items[e.Index], Font, r, selected ? Color.White : list.ForeColor,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
         protected override bool ProcessCmdKey(ref Message m, Keys key)
         {
+            if (menu.ContainsFocus || MenuOpen()) return base.ProcessCmdKey(ref m, key);
             switch (key)
             {
                 case Keys.Escape: Close(); return true;
-                case Keys.Left: Step(-1); return true;
-                case Keys.Right:
-                case Keys.Space: Step(1); return true;
-                case Keys.Control | Keys.R: preview.View.ResetView(); return true;
-                case Keys.Control | Keys.W: preview.View.Wireframe = !preview.View.Wireframe; return true;
-                case Keys.F5: Open(list.SelectedIndex >= 0 ? files[list.SelectedIndex] : folder); return true;
-                case Keys.Control | Keys.O:
-                    using (OpenFileDialog d = new OpenFileDialog { Filter = "3D models|*.stl;*.3mf", InitialDirectory = folder })
-                        if (d.ShowDialog(this) == DialogResult.OK) Open(d.FileName);
-                    return true;
+                case Keys.Left: if (SliderFocused()) break; Step(-1); return true;
+                case Keys.Right: if (SliderFocused()) break; Step(1); return true;
+                case Keys.Space: if (list.Focused) { Step(1); return true; } break;
             }
             return base.ProcessCmdKey(ref m, key);
         }
@@ -140,9 +147,7 @@ namespace Peek3D
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            int dark = Theme.Dark ? 1 : 0;
-            DwmSetWindowAttribute(Handle, 20, ref dark, 4);
-            if (Theme.Dark) SetWindowTheme(list.Handle, "DarkMode_Explorer", null);
+            if (menu.Parent != null) ApplyTheme();
         }
 
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);

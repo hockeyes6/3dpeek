@@ -12,7 +12,7 @@ sealed class SetupForm : Form
 
     public SetupForm(bool update)
     {
-        Text = "3DPeek Setup";
+        Text = "3DPeek Setup  " + typeof(SetupForm).Assembly.GetName().Version.ToString(3);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Font = new Font("Segoe UI", 9.75f);
         BackColor = Color.White;
@@ -23,7 +23,8 @@ sealed class SetupForm : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(500, 300);
 
-        Label title = new Label { Text = "3DPeek", Font = new Font("Segoe UI Semibold", 18f), Bounds = new Rectangle(28, 20, 440, 40) };
+        Controls.Add(new PictureBox { Image = Icon.ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(30, 24, 32, 32) });
+        Label title = new Label { Text = "3DPeek", Font = new Font("Segoe UI Semibold", 18f), Bounds = new Rectangle(72, 20, 390, 40) };
         text.Bounds = new Rectangle(30, 68, 440, 170);
         text.Text = "See STL and 3MF files in the preview pane, and flip through a folder with the arrow keys.\n\n"
             + "Installs just for you, without administrator rights. It takes the place of any other STL or 3MF preview; removing 3DPeek brings that back. Your default apps don't change.";

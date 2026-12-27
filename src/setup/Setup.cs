@@ -122,7 +122,7 @@ static class Setup
         }
 
         Shortcut(ShortcutPath, Viewer);
-        Set(UninstallKey, "DisplayName", Name, "DisplayVersion", me.GetName().Version.ToString(2), "DisplayIcon", Viewer, "InstallLocation", folder,
+        Set(UninstallKey, "DisplayName", Name, "DisplayVersion", me.GetName().Version.ToString(3), "DisplayIcon", Viewer, "InstallLocation", folder,
             "UninstallString", "\"" + copy + "\" /uninstall", "QuietUninstallString", "\"" + copy + "\" /uninstall /quiet");
         using (RegistryKey k = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
